@@ -63,8 +63,12 @@ struct SubscriptionDetailView: View {
 }
 
 #Preview {
+    let dependencies = AppDependencies.live()
     SubscriptionDetailView(
         id: UUID(),
-        viewModel: HomeViewModel()
+        viewModel: HomeViewModel(
+            repository: dependencies.subscriptionRepository,
+            notificationScheduler: dependencies.notificationScheduler
+        )
     )
 }

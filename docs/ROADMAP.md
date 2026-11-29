@@ -1,9 +1,9 @@
 # FinanceFlow Yol Haritası
 
 ## Bilinen hatalar (öncelik sırasıyla)
-1. [ ] Bildirim tetikleyicisi yılda bir kez çalışıyor, ayda bir olmalı (`SubscriptionNotificationScheduler`)
+1. [x] ~~Bildirim tetikleyicisi yılda bir kez çalışıyordu~~ — düzeltildi (ayda bir, 29-31. günler ayın sonuna kırpılıyor)
 2. [ ] BurnRate 6 aylık grafik her zaman Oca-Haz gösteriyor, dinamik olmalı (`BurnRateView`)
-3. [x] ~~Skor eşiklerinin iki yerde farklı olması~~ — düzeltildi (`SaglikDurumu` enum)
+3. [x] ~~Skor eşiklerinin iki yerde farklı olması~~ — düzeltildi (`SaglikDurumu.from(skor:)` tek merkez)
 4. [ ] Ölü kod temizliği: `mevcutBakiye`, `kacGundeBiter`
 
 ## Mimari borç

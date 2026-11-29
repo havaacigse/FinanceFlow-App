@@ -8,11 +8,19 @@
 import SwiftUI
 
 struct HomeView: View {
-    @State private var viewModel = HomeViewModel()
+    @State private var viewModel: HomeViewModel
     @State private var showAddSubscription = false
     @State private var showBurnRate = false
     @State private var showProfile = false
     var onLogout: () -> Void
+
+    init(dependencies: AppDependencies, onLogout: @escaping () -> Void) {
+        _viewModel = State(initialValue: HomeViewModel(
+            repository: dependencies.subscriptionRepository,
+            notificationScheduler: dependencies.notificationScheduler
+        ))
+        self.onLogout = onLogout
+    }
 
     var body: some View {
         NavigationView {
@@ -175,5 +183,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView(onLogout: {})
+    HomeView(dependencies: .live(), onLogout: {})
 }
