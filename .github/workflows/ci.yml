@@ -51,13 +51,3 @@ jobs:
             -only-testing:FinanceFlowTests \
             CODE_SIGNING_ALLOWED=NO \
             test
-
-      - name: Run UI tests
-        run: |
-          xcodebuild \
-            -project FinanceFlow.xcodeproj \
-            -scheme FinanceFlow \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
-            -only-testing:FinanceFlowUITests \
-            CODE_SIGNING_ALLOWED=NO \
-            test

@@ -11,7 +11,7 @@ struct AppDependencies {
             authRepository: FirebaseAuthRepository(),
             subscriptionRepository: FirebaseSubscriptionRepository(),
             notificationScheduler: SubscriptionNotificationScheduler(),
-            remainingBalancePredictor: MLService()
+            remainingBalancePredictor: CalculateRemainingBalanceUseCase()
         )
     }
 }

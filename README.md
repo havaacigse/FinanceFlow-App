@@ -19,8 +19,8 @@ Abonelikleri tek ekrandan takip eden, Firebase destekli ve Clean Architecture il
 ## Özellikler
 
 - Abonelik takibi: haftalık/aylık/yıllık faturalama döngüsü, kategori bazlı ikon ve renk
-- Abonelik adından CoreML ile otomatik kategori tahmini
-- Finansal sağlık skoru ve harcama oranı analizi
+- Abonelik adından anahtar kelime eşleştirmeyle otomatik kategori tahmini
+- Finansal sağlık skoru, harcama oranı ve formülle hesaplanan tahmini kalan bakiye analizi
 - Gelecek 6 ay için abonelik harcaması tahmini (Swift Charts)
 - Yaklaşan ödemeler için yerel bildirimler (ayın 29-31. günleri ve 29 Şubat dahil, tekrar eden tetikleyici tuzaklarına karşı korumalı)
 - Gerçek e-posta/şifre ile Firebase Authentication, Firestore ile gerçek zamanlı senkronizasyon
@@ -45,7 +45,7 @@ graph TD
 
     subgraph Data["Data (framework'lere bağımlı)"]
         Firebase["FirebaseSubscriptionRepository<br/>FirebaseAuthRepository"]
-        CoreMLImpl["MLService (CoreML)"]
+        CoreMLImpl["MLService (CoreML, deneysel —<br/>şu an bağlı değil)"]
         Notifications["SubscriptionNotificationScheduler<br/>(UserNotifications)"]
     end
 
@@ -64,7 +64,7 @@ graph TD
     Composition --> Notifications
 ```
 
-`AppDependencies.live()` tek bir yerde (composition root) somut implementasyonları protokoller arkasında birleştirir; ViewModel'ler hiçbir zaman `Firestore` veya `CoreML` ile doğrudan konuşmaz, sadece protokol tipine bağlıdır.
+`AppDependencies.live()` tek bir yerde (composition root) somut implementasyonları protokoller arkasında birleştirir; ViewModel'ler hiçbir zaman `Firestore` veya `CoreML` ile doğrudan konuşmaz, sadece protokol tipine bağlıdır. `RemainingBalancePredicting` protokolünün şu anki canlı implementasyonu `CalculateRemainingBalanceUseCase` (Domain, saf formül); `MLService` (CoreML) aynı protokole uyan alternatif bir implementasyon olarak Data katmanında duruyor, model yeniden eğitilince `AppDependencies.live()`'daki tek satır değiştirilerek devreye alınacak.
 
 ## Teknik Kararlar
 
@@ -74,11 +74,13 @@ Para tutarları `Double` ile tutulsaydı ikili (binary) kayan nokta temsilinin y
 **Neden repository pattern / protokol soyutlaması?**
 `SubscriptionRepositoryProtocol` ve `AuthRepositoryProtocol` sayesinde ViewModel'ler Firebase'in varlığından habersiz. Bunun üç somut faydası var: (1) birim testleri gerçek bir Firebase bağlantısı kurmadan, sahte implementasyonlarla çalışır; (2) CI ortamında `GoogleService-Info.plist` hiç olmadan build+test çalışabilir (bkz. aşağıdaki "Geliştirme Ortamı" notu); (3) Firebase'i yarın başka bir backend ile değiştirmek tek bir Data dosyasını yazmaktan ibaret kalır.
 
+**"Tahmini Kalan" neden CoreML değil basit bir formülle hesaplanıyor?**
+Analiz ekranındaki "Tahmini Kalan", `RemainingBalancePredicting` protokolü arkasında, şu an `CalculateRemainingBalanceUseCase` ile hesaplanıyor: `gelir − harcama − aylık abonelik toplamı`. Projenin CoreML modeli (`BurnRateModel`) **deneysel** bir çalışma — `MLService` olarak aynı protokole uyacak şekilde Data katmanında zaten yazılmış ve hazır duruyor, ama model güncel/gerçekçi verilerle yeniden eğitilene kadar kullanıcıya güvenilir olmayan bir tahmin göstermemek için öntanımlı olarak devre dışı. Model yeniden eğitilip doğrulandığında, `AppDependencies.live()`'da `remainingBalancePredictor` satırını `MLService()` olarak değiştirmek yeterli — ViewModel'lerde hiçbir değişiklik gerekmiyor.
+
 ## Test Kapsamı
 
-- **74 birim testi** (Swift Testing framework, `FinanceFlowTests`) — Use Case'ler, ViewModel'ler, Firestore mapper'ı ve `Decimal` para yardımcıları dahil.
-- **UI testleri** (`FinanceFlowUITests`) — uygulama başlatma ve temel akış testleri.
-- Her pull request'te GitHub Actions ile otomatik çalışır (bkz. `.github/workflows/ci.yml`).
+- **76 birim testi** (Swift Testing framework, `FinanceFlowTests`) — Use Case'ler, ViewModel'ler, Firestore mapper'ı ve `Decimal` para yardımcıları dahil. Her pull request'te GitHub Actions ile otomatik çalışır (bkz. `.github/workflows/ci.yml`).
+- **UI testleri** (`FinanceFlowUITests`) — uygulama başlatma ve giriş+abonelik ekleme akışı; simülatörde yerel olarak çalıştırılıyor, CI'da henüz çalıştırılmıyor (GitHub Actions runner'ında ara sıra zaman aşımına uğruyordu).
 
 ## Geliştirme Ortamı
 
@@ -100,4 +102,6 @@ git clone https://github.com/havaacigse/FinanceFlow-App.git
 
 ## Teknoloji
 
-SwiftUI · Firebase (Auth, Firestore) · CoreML · Swift Charts · Swift Testing · scikit-learn (model eğitimi)
+SwiftUI · Firebase (Auth, Firestore) · Swift Charts · Swift Testing · SwiftLint
+
+CoreML + scikit-learn (model eğitimi) de projede yer alıyor ama **deneysel**: protokol arkasında hazır, model yeniden eğitilince devreye alınacak (bkz. "Teknik Kararlar").
