@@ -19,7 +19,7 @@ struct PredictSubscriptionCategoryUseCaseTests {
         ("netflix", SubscriptionCategory.eglence),
         ("NETFLIX", SubscriptionCategory.eglence),
         ("Netflix Premium", SubscriptionCategory.eglence),
-        ("", SubscriptionCategory.diger),
+        ("", SubscriptionCategory.diger)
     ])
     func predictsCorrectCategory(name: String, expected: SubscriptionCategory) {
         let useCase = PredictSubscriptionCategoryUseCase()

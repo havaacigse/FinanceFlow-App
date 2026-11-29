@@ -12,7 +12,7 @@ struct FirebaseSubscriptionRepository: SubscriptionRepositoryProtocol {
         static let subscriptions = "subscriptions"
     }
 
-    private let db = Firestore.firestore()
+    private var db: Firestore { Firestore.firestore() }
     private let mapper = SubscriptionMapper()
 
     func observeSubscriptions() -> AsyncThrowingStream<[Subscription], Error> {

@@ -15,7 +15,7 @@ struct CalculateHealthScoreUseCaseTests {
         (69, HealthStatus.caution),
         (40, HealthStatus.caution),
         (39, HealthStatus.danger),
-        (0, HealthStatus.danger),
+        (0, HealthStatus.danger)
     ])
     func statusFromScoreUsesSingleThresholdDefinition(score: Int, expected: HealthStatus) {
         #expect(HealthStatus.from(score: score) == expected)

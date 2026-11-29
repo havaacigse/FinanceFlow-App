@@ -12,7 +12,7 @@ struct DecimalMoneyTests {
     @Test(arguments: [
         ("149,99", "149.99"),
         ("149.99", "149.99"),
-        ("149", "149"),
+        ("149", "149")
     ])
     func validUserInputParses(input: String, expected: String) {
         let expectedValue = Decimal(string: expected)!

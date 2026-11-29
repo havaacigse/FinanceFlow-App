@@ -3,7 +3,7 @@ import SwiftUI
 struct LabeledTextField: View {
     let label: String
     @Binding var text: String
-    var errorMessage: String? = nil
+    var errorMessage: String?
     var keyboardType: UIKeyboardType = .default
 
     var body: some View {

@@ -7,7 +7,7 @@ struct ListRow: View {
     }
 
     let title: String
-    var subtitle: String? = nil
+    var subtitle: String?
     let amount: Decimal
     let icon: Icon
     var tintColor: Color = Colors.textSecondary

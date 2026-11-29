@@ -13,7 +13,7 @@ struct ProfileViewModelTests {
     private func sampleSubscriptions() -> [Subscription] {
         [
             Subscription(name: "Netflix", price: 100, paymentDate: Date(), category: .eglence),
-            Subscription(name: "Spotify", price: 50, paymentDate: Date(), category: .muzik),
+            Subscription(name: "Spotify", price: 50, paymentDate: Date(), category: .muzik)
         ]
     }
 

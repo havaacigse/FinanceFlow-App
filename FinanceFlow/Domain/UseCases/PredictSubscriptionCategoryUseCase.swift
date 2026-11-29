@@ -5,9 +5,13 @@ struct PredictSubscriptionCategoryUseCase {
         let name = name.lowercased()
 
         let muzikKeywords = ["spotify", "music", "müzik", "podcast", "tidal", "deezer", "soundcloud"]
-        let eglenceKeywords = ["netflix", "disney", "exxen", "youtube", "prime", "hulu", "tv", "film", "dizi", "blutv", "gain"]
+        let eglenceKeywords = [
+            "netflix", "disney", "exxen", "youtube", "prime", "hulu", "tv", "film", "dizi", "blutv", "gain"
+        ]
         let oyunKeywords = ["steam", "xbox", "playstation", "gaming", "oyun", "epic", "nintendo"]
-        let uretkenlikKeywords = ["notion", "figma", "adobe", "office", "microsoft", "slack", "zoom", "dropbox", "icloud"]
+        let uretkenlikKeywords = [
+            "notion", "figma", "adobe", "office", "microsoft", "slack", "zoom", "dropbox", "icloud"
+        ]
         let saglikKeywords = ["gym", "spor", "sağlık", "health", "fitness", "yoga", "meditasyon"]
 
         if muzikKeywords.contains(where: { name.contains($0) }) { return .muzik }

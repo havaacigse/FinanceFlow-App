@@ -40,7 +40,10 @@ struct HomeViewModelTests {
 
     @Test
     func retryChangesReloadID() {
-        let viewModel = HomeViewModel(repository: MockSubscriptionRepository(), notificationScheduler: MockNotificationScheduler())
+        let viewModel = HomeViewModel(
+            repository: MockSubscriptionRepository(),
+            notificationScheduler: MockNotificationScheduler()
+        )
         let initialID = viewModel.reloadID
 
         viewModel.retry()
@@ -108,7 +111,7 @@ struct HomeViewModelTests {
         let repository = MockSubscriptionRepository()
         repository.subscriptionBatches = [[
             Subscription(name: "Monthly", price: 100, paymentDate: Date(), billingCycle: .monthly),
-            Subscription(name: "Yearly", price: 1200, paymentDate: Date(), billingCycle: .yearly),
+            Subscription(name: "Yearly", price: 1200, paymentDate: Date(), billingCycle: .yearly)
         ]]
         let viewModel = HomeViewModel(repository: repository, notificationScheduler: MockNotificationScheduler())
 
@@ -125,7 +128,7 @@ struct HomeViewModelTests {
         let dueLater = calendar.date(byAdding: .day, value: 20, to: Date())!
         repository.subscriptionBatches = [[
             Subscription(name: "Soon", price: 50, paymentDate: dueSoon, billingCycle: .monthly),
-            Subscription(name: "Later", price: 50, paymentDate: dueLater, billingCycle: .monthly),
+            Subscription(name: "Later", price: 50, paymentDate: dueLater, billingCycle: .monthly)
         ]]
         let viewModel = HomeViewModel(repository: repository, notificationScheduler: MockNotificationScheduler())
 

@@ -22,7 +22,12 @@ final class HomeViewModel {
         guard let weekFromNow = Calendar.current.date(byAdding: .day, value: 7, to: now) else { return [] }
         return subscriptions
             .map { subscription in
-                (subscription, nextPaymentDate.execute(paymentDate: subscription.paymentDate, billingCycle: subscription.billingCycle, after: now))
+                let date = nextPaymentDate.execute(
+                    paymentDate: subscription.paymentDate,
+                    billingCycle: subscription.billingCycle,
+                    after: now
+                )
+                return (subscription, date)
             }
             .filter { $0.1 <= weekFromNow }
             .sorted { $0.1 < $1.1 }
