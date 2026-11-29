@@ -21,7 +21,7 @@ struct MLServiceTests {
         let service = MLService()
         let result = service.finansalSaglikSkoru(gelir: 0, abonelik: 200, gecenAyHarcama: 15)
         #expect(result.skor == 0)
-        #expect(result.durum == "Hesaplanamadı")
+        #expect(result.durum == .hesaplanamadi)
     }
 
     @Test
@@ -38,7 +38,7 @@ struct MLServiceTests {
         let saglik = service.finansalSaglikSkoru(gelir: 100, abonelik: 0, gecenAyHarcama: 60)
         let risk = service.iflasRiski(gelir: 100, abonelik: 0, gecenAyHarcama: 60)
         #expect(saglik.skor == 40)
-        #expect(saglik.durum == "Dikkatli")
+        #expect(saglik.durum == .dikkatli)
         #expect(risk.durum == .guvenli)
     }
 
@@ -48,7 +48,7 @@ struct MLServiceTests {
         let saglik = service.finansalSaglikSkoru(gelir: 100, abonelik: 0, gecenAyHarcama: 61)
         let risk = service.iflasRiski(gelir: 100, abonelik: 0, gecenAyHarcama: 61)
         #expect(saglik.skor == 39)
-        #expect(saglik.durum == "Tehlikeli")
+        #expect(saglik.durum == .tehlikeli)
         #expect(risk.durum == .riskli)
     }
 
@@ -63,7 +63,7 @@ struct MLServiceTests {
         let service = MLService()
         let saglik = service.finansalSaglikSkoru(gelir: gelir, abonelik: abonelik, gecenAyHarcama: gecenAyHarcama)
         let risk = service.iflasRiski(gelir: gelir, abonelik: abonelik, gecenAyHarcama: gecenAyHarcama)
-        if saglik.durum == "Hesaplanamadı" {
+        if saglik.durum == .hesaplanamadi {
             #expect(risk.durum == .hesaplanamadi)
         } else {
             #expect(risk.durum == (saglik.skor < 40 ? .riskli : .guvenli))

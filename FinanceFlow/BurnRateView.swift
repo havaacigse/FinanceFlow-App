@@ -42,7 +42,7 @@ struct BurnRateView: View {
     var harcamaErrorMessage: String? { amountErrorMessage(for: gecenAyHarcama) }
 
     var kalan: Decimal { ml.kalanBakiyeTahmini(gelir: g, abonelik: toplamAbonelik, gecenAyHarcama: h) }
-    var saglik: (skor: Int, durum: String, renk: String) { ml.finansalSaglikSkoru(gelir: g, abonelik: toplamAbonelik, gecenAyHarcama: h) }
+    var saglik: (skor: Int, durum: SaglikDurumu) { ml.finansalSaglikSkoru(gelir: g, abonelik: toplamAbonelik, gecenAyHarcama: h) }
     var risk: (durum: IflasRiski, oran: Decimal?) { ml.iflasRiski(gelir: g, abonelik: toplamAbonelik, gecenAyHarcama: h) }
 
     var riskMetni: String {
@@ -76,11 +76,11 @@ struct BurnRateView: View {
     
     var skorRenk: Color {
         guard analizYapildi else { return .gray }
-        guard saglik.durum != "Hesaplanamadı" else { return .gray }
-        switch saglik.skor {
-        case 80...100: return .green
-        case 40...79: return .yellow
-        default: return .red
+        switch saglik.durum {
+        case .saglikli: return .green
+        case .dikkatli: return .yellow
+        case .tehlikeli: return .red
+        case .hesaplanamadi: return .gray
         }
     }
     
@@ -151,7 +151,7 @@ struct BurnRateView: View {
                         Text("\(saglik.skor)/100")
                             .font(.system(size: 48, weight: .bold))
                             .foregroundColor(skorRenk)
-                        Text(saglik.durum)
+                        Text(saglik.durum.etiket)
                             .font(.title3)
                             .foregroundColor(skorRenk)
                     }
