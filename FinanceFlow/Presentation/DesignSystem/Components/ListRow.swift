@@ -9,6 +9,7 @@ struct ListRow: View {
     let title: String
     var subtitle: String?
     let amount: Decimal
+    var amountSuffix: String?
     let icon: Icon
     var tintColor: Color = Colors.textSecondary
 
@@ -42,7 +43,7 @@ struct ListRow: View {
 
             Spacer()
 
-            AmountText(amount: amount)
+            AmountText(amount: amount, suffix: amountSuffix)
         }
     }
 }

@@ -39,6 +39,14 @@ enum BillingCycle: String, CaseIterable {
         case .yearly: return "Yıllık"
         }
     }
+
+    var shortSuffix: String {
+        switch self {
+        case .weekly: return "/hafta"
+        case .monthly: return "/ay"
+        case .yearly: return "/yıl"
+        }
+    }
 }
 
 struct Subscription: Identifiable {

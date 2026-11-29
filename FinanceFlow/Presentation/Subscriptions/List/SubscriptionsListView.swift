@@ -41,6 +41,7 @@ struct SubscriptionsListView: View {
                                     title: sub.name,
                                     subtitle: sub.category.rawValue,
                                     amount: sub.price,
+                                    amountSuffix: sub.billingCycle.shortSuffix,
                                     icon: .systemImage(sub.category.icon),
                                     tintColor: Colors.categoryColor(for: sub.category)
                                 )
