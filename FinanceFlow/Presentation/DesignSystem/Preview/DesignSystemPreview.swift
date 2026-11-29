@@ -16,9 +16,21 @@ struct DesignSystemPreview: View {
 
                 Card {
                     VStack(alignment: .leading, spacing: Metrics.Spacing.md) {
-                        ListRow(title: "Netflix", subtitle: "Eğlence", amount: 149.99, icon: .systemImage("tv"))
+                        ListRow(
+                            title: "Netflix",
+                            subtitle: SubscriptionCategory.eglence.rawValue,
+                            amount: 149.99,
+                            icon: .systemImage(SubscriptionCategory.eglence.icon),
+                            tintColor: Colors.categoryColor(for: .eglence)
+                        )
                         Divider().background(Colors.divider)
-                        ListRow(title: "Spotify", subtitle: "Müzik", amount: 59.99, icon: .initial("S"))
+                        ListRow(
+                            title: "Spotify",
+                            subtitle: SubscriptionCategory.muzik.rawValue,
+                            amount: 59.99,
+                            icon: .systemImage(SubscriptionCategory.muzik.icon),
+                            tintColor: Colors.categoryColor(for: .muzik)
+                        )
                     }
                 }
 
@@ -44,6 +56,9 @@ struct DesignSystemPreview: View {
             swatch("Yüzey", Colors.surface)
             swatch("Birincil Metin", Colors.textPrimary)
             swatch("İkincil Metin", Colors.textSecondary)
+            ForEach(SubscriptionCategory.allCases, id: \.self) { category in
+                swatch("Kategori: \(category.rawValue)", Colors.categoryColor(for: category))
+            }
         }
     }
 
@@ -110,4 +125,9 @@ struct DesignSystemPreview: View {
 #Preview("Koyu Mod") {
     DesignSystemPreview()
         .preferredColorScheme(.dark)
+}
+
+#Preview("Büyük Yazı Boyutu") {
+    DesignSystemPreview()
+        .environment(\.dynamicTypeSize, .accessibility3)
 }

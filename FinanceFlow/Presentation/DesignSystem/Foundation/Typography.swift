@@ -6,52 +6,33 @@ enum TypographyStyle {
     case sectionLabel
     case body
     case secondary
-
-    var size: CGFloat {
-        switch self {
-        case .amountLarge: return 48
-        case .title: return 28
-        case .sectionLabel: return 13
-        case .body: return 16
-        case .secondary: return 14
-        }
-    }
-
-    var weight: Font.Weight {
-        switch self {
-        case .amountLarge, .title: return .bold
-        case .sectionLabel: return .semibold
-        case .body, .secondary: return .regular
-        }
-    }
-
-    var relativeTextStyle: Font.TextStyle {
-        switch self {
-        case .amountLarge: return .largeTitle
-        case .title: return .title
-        case .sectionLabel: return .caption
-        case .body: return .body
-        case .secondary: return .footnote
-        }
-    }
 }
 
-private struct ScaledFontModifier: ViewModifier {
-    @ScaledMetric private var scaledSize: CGFloat
-    private let weight: Font.Weight
-
-    init(style: TypographyStyle) {
-        self.weight = style.weight
-        self._scaledSize = ScaledMetric(wrappedValue: style.size, relativeTo: style.relativeTextStyle)
-    }
+/// Only `amountLarge` needs a custom size — there's no system text style that
+/// large. Everything else maps directly to a system text style, so Dynamic
+/// Type support comes for free with no custom scaling code.
+private struct ScaledAmountModifier: ViewModifier {
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 40
 
     func body(content: Content) -> some View {
-        content.font(.system(size: scaledSize, weight: weight))
+        content.font(.system(size: size, weight: .bold, design: .rounded))
     }
 }
 
 extension View {
+    @ViewBuilder
     func typography(_ style: TypographyStyle) -> some View {
-        modifier(ScaledFontModifier(style: style))
+        switch style {
+        case .amountLarge:
+            self.modifier(ScaledAmountModifier())
+        case .title:
+            self.font(.title2).fontWeight(.semibold)
+        case .sectionLabel:
+            self.font(.footnote).fontWeight(.semibold)
+        case .body:
+            self.font(.body)
+        case .secondary:
+            self.font(.subheadline)
+        }
     }
 }
