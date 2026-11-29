@@ -84,20 +84,20 @@ struct DesignSystemPreview: View {
 
     private var statusSamples: some View {
         VStack(alignment: .leading, spacing: Metrics.Spacing.sm) {
-            statusRow(.saglikli)
-            statusRow(.dikkatli)
-            statusRow(.tehlikeli)
-            statusRow(.hesaplanamadi)
+            statusRow(.healthy)
+            statusRow(.caution)
+            statusRow(.danger)
+            statusRow(.unknown)
         }
     }
 
-    private func statusRow(_ durum: SaglikDurumu) -> some View {
+    private func statusRow(_ status: HealthStatus) -> some View {
         HStack(spacing: Metrics.Spacing.sm) {
             Image(systemName: "circle.fill")
-                .foregroundColor(Colors.statusColor(for: durum))
-            Text(durum.etiket)
+                .foregroundColor(Colors.statusColor(for: status))
+            Text(status.label)
                 .typography(.body)
-                .foregroundColor(Colors.statusColor(for: durum))
+                .foregroundColor(Colors.statusColor(for: status))
         }
     }
 }
