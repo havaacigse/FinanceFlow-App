@@ -102,4 +102,36 @@ struct HomeViewModelTests {
         #expect(repository.deletedIDs == [sample.id])
         #expect(scheduler.canceledIDs == [sample.id])
     }
+
+    @Test
+    func totalMonthlyDividesYearlySubscriptionsByTwelve() async {
+        let repository = MockSubscriptionRepository()
+        repository.subscriptionBatches = [[
+            Subscription(name: "Monthly", price: 100, paymentDate: Date(), billingCycle: .monthly),
+            Subscription(name: "Yearly", price: 1200, paymentDate: Date(), billingCycle: .yearly),
+        ]]
+        let viewModel = HomeViewModel(repository: repository, notificationScheduler: MockNotificationScheduler())
+
+        await viewModel.start()
+
+        #expect(viewModel.totalMonthly == 200)
+    }
+
+    @Test
+    func upcomingPaymentsIncludesSubscriptionDueWithinSevenDays() async {
+        let repository = MockSubscriptionRepository()
+        let calendar = Calendar.current
+        let dueSoon = calendar.date(byAdding: .day, value: 3, to: Date())!
+        let dueLater = calendar.date(byAdding: .day, value: 20, to: Date())!
+        repository.subscriptionBatches = [[
+            Subscription(name: "Soon", price: 50, paymentDate: dueSoon, billingCycle: .monthly),
+            Subscription(name: "Later", price: 50, paymentDate: dueLater, billingCycle: .monthly),
+        ]]
+        let viewModel = HomeViewModel(repository: repository, notificationScheduler: MockNotificationScheduler())
+
+        await viewModel.start()
+
+        #expect(viewModel.upcomingPayments.count == 1)
+        #expect(viewModel.upcomingPayments.first?.subscription.name == "Soon")
+    }
 }

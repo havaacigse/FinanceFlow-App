@@ -43,6 +43,11 @@ struct AddSubscriptionView: View {
                         ForEach(SubscriptionCategory.allCases, id: \.self) { cat in Text(cat.rawValue).tag(cat)
                         }
                     }
+                    Picker("Ödeme Döngüsü", selection: $viewModel.billingCycle) {
+                        ForEach(BillingCycle.allCases, id: \.self) { cycle in
+                            Text(cycle.label).tag(cycle)
+                        }
+                    }
                 }
 
                 Section {

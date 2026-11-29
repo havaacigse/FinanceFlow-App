@@ -8,7 +8,7 @@ struct SubscriptionNotificationScheduler: SubscriptionNotificationScheduling {
         content.body = "\(subscription.name) aboneliğin bugün yenileniyor: \(subscription.price.formattedAsCurrency())"
         content.sound = .default
 
-        let trigger = Self.makeTrigger(for: subscription.paymentDate)
+        let trigger = Self.makeTrigger(for: subscription.paymentDate, billingCycle: subscription.billingCycle)
         let request = UNNotificationRequest(identifier: subscription.id.uuidString, content: content, trigger: trigger)
 
         UNUserNotificationCenter.current().add(request)
@@ -16,41 +16,67 @@ struct SubscriptionNotificationScheduler: SubscriptionNotificationScheduling {
 
     /// Builds the calendar trigger for a subscription's payment day.
     ///
-    /// Days 1–28 exist in every month, so they can use a simple repeating
-    /// day+hour match. Days 29–31 don't exist in every month — a plain
-    /// `repeats: true` day match would silently skip months that are too
-    /// short (e.g. day 31 never fires in April). For those days we instead
-    /// compute the next actual occurrence, clamped to the real last day of
-    /// that month, and schedule it as a one-time trigger.
-    static func makeTrigger(for paymentDate: Date, calendar: Calendar = .current, now: Date = Date()) -> UNCalendarNotificationTrigger {
-        let day = calendar.component(.day, from: paymentDate)
-
-        if day <= 28 {
+    /// Most cases exist in every matching period (any weekday, month days
+    /// 1–28, any year/day combo other than Feb 29), so a plain repeating
+    /// `DateComponents` match is safe and simplest. The two genuinely
+    /// problematic cases — month days 29–31, and the Feb 29 leap-day
+    /// anniversary — don't exist in every period, so a native repeating
+    /// match would silently skip the periods where they're missing. For
+    /// those we use `NextPaymentDateUseCase` to compute the next real
+    /// occurrence (clamped to the period's actual last day) and schedule it
+    /// as a one-time trigger instead.
+    static func makeTrigger(
+        for paymentDate: Date,
+        billingCycle: BillingCycle,
+        calendar: Calendar = .current,
+        now: Date = Date()
+    ) -> UNCalendarNotificationTrigger {
+        switch billingCycle {
+        case .weekly:
             var components = DateComponents()
-            components.day = day
+            components.weekday = calendar.component(.weekday, from: paymentDate)
             components.hour = 9
             return UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-        }
 
-        let nextDate = nextClampedOccurrence(forDay: day, after: now, calendar: calendar)
-        let components = calendar.dateComponents([.year, .month, .day, .hour], from: nextDate)
-        return UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        case .monthly:
+            let day = calendar.component(.day, from: paymentDate)
+            if day <= 28 {
+                var components = DateComponents()
+                components.day = day
+                components.hour = 9
+                return UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+            }
+            return oneTimeTrigger(for: paymentDate, billingCycle: billingCycle, calendar: calendar, now: now)
+
+        case .yearly:
+            let month = calendar.component(.month, from: paymentDate)
+            let day = calendar.component(.day, from: paymentDate)
+            if !(month == 2 && day == 29) {
+                var components = DateComponents()
+                components.month = month
+                components.day = day
+                components.hour = 9
+                return UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+            }
+            return oneTimeTrigger(for: paymentDate, billingCycle: billingCycle, calendar: calendar, now: now)
+        }
     }
 
-    private static func nextClampedOccurrence(forDay day: Int, after referenceDate: Date, calendar: Calendar) -> Date {
-        for monthOffset in 0...2 {
-            guard let candidateMonth = calendar.date(byAdding: .month, value: monthOffset, to: referenceDate),
-                  let range = calendar.range(of: .day, in: .month, for: candidateMonth) else {
-                continue
-            }
-            var target = calendar.dateComponents([.year, .month], from: candidateMonth)
-            target.day = min(day, range.upperBound - 1)
-            target.hour = 9
-            if let candidate = calendar.date(from: target), candidate > referenceDate {
-                return candidate
-            }
-        }
-        return referenceDate
+    private static func oneTimeTrigger(
+        for paymentDate: Date,
+        billingCycle: BillingCycle,
+        calendar: Calendar,
+        now: Date
+    ) -> UNCalendarNotificationTrigger {
+        let nextDate = NextPaymentDateUseCase().execute(
+            paymentDate: paymentDate,
+            billingCycle: billingCycle,
+            after: now,
+            calendar: calendar
+        )
+        var components = calendar.dateComponents([.year, .month, .day], from: nextDate)
+        components.hour = 9
+        return UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
     }
 
     func cancelNotification(for subscriptionID: UUID) {

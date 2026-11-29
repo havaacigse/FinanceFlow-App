@@ -10,8 +10,22 @@ final class HomeViewModel {
     var listErrorMessage: String?
     var actionErrorMessage: String?
 
+    private let calculateMonthlyTotal = CalculateMonthlyTotalUseCase()
+    private let nextPaymentDate = NextPaymentDateUseCase()
+
     var totalMonthly: Decimal {
-        subscriptions.reduce(0) { $0 + $1.price }
+        calculateMonthlyTotal.execute(subscriptions: subscriptions)
+    }
+
+    var upcomingPayments: [(subscription: Subscription, date: Date)] {
+        let now = Date()
+        guard let weekFromNow = Calendar.current.date(byAdding: .day, value: 7, to: now) else { return [] }
+        return subscriptions
+            .map { subscription in
+                (subscription, nextPaymentDate.execute(paymentDate: subscription.paymentDate, billingCycle: subscription.billingCycle, after: now))
+            }
+            .filter { $0.1 <= weekFromNow }
+            .sorted { $0.1 < $1.1 }
     }
 
     private let repository: SubscriptionRepositoryProtocol
