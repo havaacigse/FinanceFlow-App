@@ -5,7 +5,6 @@
 //  Created by HAVVA on 5.03.2026.
 //
 
-
 import SwiftUI
 
 struct SubscriptionDetailView: View {

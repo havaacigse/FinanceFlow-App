@@ -66,6 +66,7 @@ struct SubscriptionsListView: View {
                     Button(action: { showAddSubscription = true }) {
                         Image(systemName: "plus")
                     }
+                    .accessibilityIdentifier("addSubscriptionButton")
                 }
             }
             .sheet(isPresented: $showAddSubscription) {

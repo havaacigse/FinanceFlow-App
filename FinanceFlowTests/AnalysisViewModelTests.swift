@@ -13,7 +13,7 @@ struct AnalysisViewModelTests {
     private func sampleSubscriptions() -> [Subscription] {
         [
             Subscription(name: "Netflix", price: 100, paymentDate: Date(), category: .eglence),
-            Subscription(name: "Spotify", price: 50, paymentDate: Date(), category: .muzik),
+            Subscription(name: "Spotify", price: 50, paymentDate: Date(), category: .muzik)
         ]
     }
 
@@ -31,7 +31,10 @@ struct AnalysisViewModelTests {
 
     @Test
     func healthScoreUsesSubscriptionsTotalFromSubscriptions() {
-        let viewModel = AnalysisViewModel(subscriptions: sampleSubscriptions(), predictor: MockRemainingBalancePredictor())
+        let viewModel = AnalysisViewModel(
+            subscriptions: sampleSubscriptions(),
+            predictor: MockRemainingBalancePredictor()
+        )
         viewModel.incomeText = "30000"
         viewModel.otherSpendingText = "15"
 
@@ -41,7 +44,10 @@ struct AnalysisViewModelTests {
 
     @Test
     func spendingRatioIsNilForZeroIncome() {
-        let viewModel = AnalysisViewModel(subscriptions: sampleSubscriptions(), predictor: MockRemainingBalancePredictor())
+        let viewModel = AnalysisViewModel(
+            subscriptions: sampleSubscriptions(),
+            predictor: MockRemainingBalancePredictor()
+        )
         viewModel.incomeText = "0"
         viewModel.otherSpendingText = "100"
 
@@ -62,7 +68,10 @@ struct AnalysisViewModelTests {
 
     @Test
     func upcomingPaymentsCoversSixMonthsWithSameTotal() {
-        let viewModel = AnalysisViewModel(subscriptions: sampleSubscriptions(), predictor: MockRemainingBalancePredictor())
+        let viewModel = AnalysisViewModel(
+            subscriptions: sampleSubscriptions(),
+            predictor: MockRemainingBalancePredictor()
+        )
         let payments = viewModel.upcomingPayments
 
         #expect(payments.count == 6)
@@ -71,7 +80,10 @@ struct AnalysisViewModelTests {
 
     @Test
     func categoryDistributionGroupsByCategory() {
-        let viewModel = AnalysisViewModel(subscriptions: sampleSubscriptions(), predictor: MockRemainingBalancePredictor())
+        let viewModel = AnalysisViewModel(
+            subscriptions: sampleSubscriptions(),
+            predictor: MockRemainingBalancePredictor()
+        )
         let distribution = viewModel.categoryDistribution
 
         #expect(distribution.count == 2)

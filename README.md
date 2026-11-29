@@ -1,51 +1,105 @@
-# FinanceFlow 💳
+# FinanceFlow
 
-Personal finance and subscription manager with on-device machine learning.  
-Built with SwiftUI, Firebase, and CoreML — trained in Python with scikit-learn.
+Abonelikleri tek ekrandan takip eden, Firebase destekli ve Clean Architecture ile yazılmış bir SwiftUI iOS uygulaması.
 
----
+[![CI](https://github.com/havaacigse/FinanceFlow-App/actions/workflows/ci.yml/badge.svg)](https://github.com/havaacigse/FinanceFlow-App/actions/workflows/ci.yml)
 
-## Features
+## Demo
 
-- Subscription tracking with automatic category detection
-- CoreML burn rate model predicts end-of-month balance
-- Financial health score and bankruptcy risk analysis
-- 6-month spending forecast with native Charts
-- Payment day notifications
-- Real-time sync with Firebase Firestore
+> 🎬 Buraya uygulamayı gezen kısa bir demo GIF'i eklenecek (`docs/screenshots/demo.gif`).
 
-## Machine Learning
+## Ekran Görüntüleri
 
-The prediction model was trained using Linear Regression in Python, converted to `.mlmodel` with coremltools, and runs fully on-device. Takes monthly income, subscription costs, and previous spending as input.
-
-## Tech Stack
-
-SwiftUI · Firebase Auth · Firestore · CoreML · scikit-learn · Apple Charts
-
-## Requirements
-
-- Xcode 15+
-- iOS 17+
-- A Firebase project with Firestore enabled
-
-## Getting Started
-
-1. Clone the repo
-```bash
-   git clone https://github.com/havaacigse/FinanceFlow-App.git
-```
-2. Add your `GoogleService-Info.plist` to the `FinanceFlow/` folder
-3. Open `FinanceFlow.xcodeproj` in Xcode
-4. Select a simulator or device and press Run
-
-## 📱 Screenshots
+| Özet | Abonelikler | Analiz |
+|:---:|:---:|:---:|
+| ![Özet](docs/screenshots/ozet-acik.png) | ![Abonelikler](docs/screenshots/abonelikler-acik.png) | ![Analiz](docs/screenshots/analiz-acik.png) |
 
 <p align="center">
-  <img src="images/ss1.png" width="250"/>
-  <br><br>
-  <img src="images/ss3.png" width="250"/>
-  <br><br>
-  <img src="images/ss4.png" width="250"/>
+  <img src="docs/screenshots/ozet-koyu.png" width="260" alt="Özet - Koyu Mod"/>
 </p>
 
+## Özellikler
 
+- Abonelik takibi: haftalık/aylık/yıllık faturalama döngüsü, kategori bazlı ikon ve renk
+- Abonelik adından CoreML ile otomatik kategori tahmini
+- Finansal sağlık skoru ve harcama oranı analizi
+- Gelecek 6 ay için abonelik harcaması tahmini (Swift Charts)
+- Yaklaşan ödemeler için yerel bildirimler (ayın 29-31. günleri ve 29 Şubat dahil, tekrar eden tetikleyici tuzaklarına karşı korumalı)
+- Gerçek e-posta/şifre ile Firebase Authentication, Firestore ile gerçek zamanlı senkronizasyon
+- Açık/koyu mod ve büyük yazı boyutu desteğiyle uyumlu, sistem renklerine dayanan tasarım sistemi
+
+## Mimari
+
+Uygulama üç katmana ayrılmış durumda: **Domain** (saf Swift, hiçbir framework'e bağımlı değil), **Data** (Firebase/CoreML/UserNotifications gibi somut implementasyonlar) ve **Presentation** (SwiftUI View'lar + `@Observable` ViewModel'ler). Bağımlılıklar her zaman içe doğru akar; Domain katmanı Data'yı hiç tanımaz, sadece protokoller tanımlar.
+
+```mermaid
+graph TD
+    subgraph Presentation["Presentation"]
+        Views["SwiftUI Views<br/>(SummaryView, SubscriptionsListView,<br/>AnalysisView, SettingsView)"]
+        VMs["@Observable ViewModels<br/>(HomeViewModel, AnalysisViewModel,<br/>ProfileViewModel, LoginViewModel)"]
+    end
+
+    subgraph Domain["Domain (saf Swift)"]
+        Models["Models<br/>(Subscription, BillingCycle,<br/>SubscriptionCategory)"]
+        Protocols["Protokoller<br/>(SubscriptionRepositoryProtocol,<br/>AuthRepositoryProtocol,<br/>RemainingBalancePredicting)"]
+        UseCases["Use Case'ler<br/>(CalculateMonthlyTotalUseCase,<br/>CalculateHealthScoreUseCase,<br/>NextPaymentDateUseCase)"]
+    end
+
+    subgraph Data["Data (framework'lere bağımlı)"]
+        Firebase["FirebaseSubscriptionRepository<br/>FirebaseAuthRepository"]
+        CoreMLImpl["MLService (CoreML)"]
+        Notifications["SubscriptionNotificationScheduler<br/>(UserNotifications)"]
+    end
+
+    Composition["AppDependencies<br/>(composition root)"]
+
+    Views --> VMs
+    VMs --> UseCases
+    VMs --> Protocols
+    UseCases --> Models
+    Protocols -.implements.-> Firebase
+    Protocols -.implements.-> CoreMLImpl
+    Protocols -.implements.-> Notifications
+    Composition -->|enjekte eder| VMs
+    Composition --> Firebase
+    Composition --> CoreMLImpl
+    Composition --> Notifications
+```
+
+`AppDependencies.live()` tek bir yerde (composition root) somut implementasyonları protokoller arkasında birleştirir; ViewModel'ler hiçbir zaman `Firestore` veya `CoreML` ile doğrudan konuşmaz, sadece protokol tipine bağlıdır.
+
+## Teknik Kararlar
+
+**Neden `Decimal`, neden `Double` değil?**
+Para tutarları `Double` ile tutulsaydı ikili (binary) kayan nokta temsilinin yuvarlama hataları birikerek yanlış toplamlara yol açardı. `Decimal` ondalık tabanda çalıştığı için bu sınıf hataları engeller — ama tek başına yeterli değil: örneğin haftalık bir ücretin aylık karşılığını hesaplarken (`price * 52 / 12`) sonsuz ondalıklı bir sayı ortaya çıkabiliyor ve iki ayrı hesaplanan eşit değer bile `==` karşılaştırmasında eşit çıkmayabiliyor (bu proje TDD ile bu hatayı canlı olarak yakaladı). Çözüm: tüm para hesaplamalarının sonunda `roundedToCents()` ile kuruşa yuvarlama zorunlu kılındı.
+
+**Neden repository pattern / protokol soyutlaması?**
+`SubscriptionRepositoryProtocol` ve `AuthRepositoryProtocol` sayesinde ViewModel'ler Firebase'in varlığından habersiz. Bunun üç somut faydası var: (1) birim testleri gerçek bir Firebase bağlantısı kurmadan, sahte implementasyonlarla çalışır; (2) CI ortamında `GoogleService-Info.plist` hiç olmadan build+test çalışabilir (bkz. aşağıdaki "Geliştirme Ortamı" notu); (3) Firebase'i yarın başka bir backend ile değiştirmek tek bir Data dosyasını yazmaktan ibaret kalır.
+
+## Test Kapsamı
+
+- **74 birim testi** (Swift Testing framework, `FinanceFlowTests`) — Use Case'ler, ViewModel'ler, Firestore mapper'ı ve `Decimal` para yardımcıları dahil.
+- **UI testleri** (`FinanceFlowUITests`) — uygulama başlatma ve temel akış testleri.
+- Her pull request'te GitHub Actions ile otomatik çalışır (bkz. `.github/workflows/ci.yml`).
+
+## Geliştirme Ortamı
+
+- Xcode 16.4+
+- iOS 18.5+ (simülatör veya cihaz)
+- Firestore ve Authentication (E-posta/Şifre) etkin bir Firebase projesi
+
+### Kurulum
+
+```bash
+git clone https://github.com/havaacigse/FinanceFlow-App.git
+```
+
+1. Firebase projenden indirdiğin `GoogleService-Info.plist` dosyasını `FinanceFlow/` klasörüne ekle (bu dosya `.gitignore`'da — asla commit'lenmez).
+2. `FinanceFlow.xcodeproj`'u Xcode'da aç.
+3. `FinanceFlow` şemasını seç, bir simülatör seç ve çalıştır.
+
+> **Not:** `GoogleService-Info.plist` olmadan da uygulama açılır ve build/test alınabilir (CI tam olarak bu şekilde çalışır) — sadece Firebase'e bağlı özellikler (giriş, senkronizasyon) devre dışı kalır.
+
+## Teknoloji
+
+SwiftUI · Firebase (Auth, Firestore) · CoreML · Swift Charts · Swift Testing · scikit-learn (model eğitimi)

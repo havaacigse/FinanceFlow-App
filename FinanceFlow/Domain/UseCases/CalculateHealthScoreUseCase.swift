@@ -10,9 +10,13 @@ enum HealthStatus: Equatable {
     private static let cautionThreshold = 40
 
     static func from(score: Int) -> HealthStatus {
-        if score >= healthyThreshold { return .healthy }
-        else if score >= cautionThreshold { return .caution }
-        else { return .danger }
+        if score >= healthyThreshold {
+            return .healthy
+        } else if score >= cautionThreshold {
+            return .caution
+        } else {
+            return .danger
+        }
     }
 
     var label: String {
@@ -26,7 +30,11 @@ enum HealthStatus: Equatable {
 }
 
 struct CalculateHealthScoreUseCase {
-    func execute(income: Decimal, subscriptionsTotal: Decimal, otherSpending: Decimal) -> (score: Int, status: HealthStatus) {
+    func execute(
+        income: Decimal,
+        subscriptionsTotal: Decimal,
+        otherSpending: Decimal
+    ) -> (score: Int, status: HealthStatus) {
         guard income > 0 else { return (0, .unknown) }
         let spendingRatio = (subscriptionsTotal + otherSpending) / income
         let score = max(0, min(100, ((1 - spendingRatio) * 100).roundedToInt()))

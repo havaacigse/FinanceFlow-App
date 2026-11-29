@@ -5,7 +5,10 @@ struct SettingsView: View {
     let onLogout: () -> Void
 
     init(subscriptions: [Subscription], currentUserEmail: String?, onLogout: @escaping () -> Void) {
-        _viewModel = State(initialValue: ProfileViewModel(subscriptions: subscriptions, currentUserEmail: currentUserEmail))
+        _viewModel = State(initialValue: ProfileViewModel(
+            subscriptions: subscriptions,
+            currentUserEmail: currentUserEmail
+        ))
         self.onLogout = onLogout
     }
 

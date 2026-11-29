@@ -5,6 +5,7 @@
 //
 
 import SwiftUI
+import FirebaseCore
 
 struct ContentView: View {
     let dependencies: AppDependencies
@@ -105,6 +106,7 @@ struct ContentView: View {
                 RegisterView(repository: dependencies.authRepository, onDismiss: { showRegister = false })
             }
             .task {
+                guard FirebaseApp.app() != nil else { return }
                 for await user in dependencies.authRepository.observeAuthState() {
                     isLoggedIn = user != nil
                 }

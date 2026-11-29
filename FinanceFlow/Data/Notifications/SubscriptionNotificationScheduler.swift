@@ -80,6 +80,8 @@ struct SubscriptionNotificationScheduler: SubscriptionNotificationScheduling {
     }
 
     func cancelNotification(for subscriptionID: UUID) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [subscriptionID.uuidString])
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: [subscriptionID.uuidString]
+        )
     }
 }

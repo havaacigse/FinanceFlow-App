@@ -14,7 +14,7 @@ struct CalculateMonthlyTotalUseCaseTests {
         let useCase = CalculateMonthlyTotalUseCase()
         let subscriptions = [
             Subscription(name: "Monthly", price: 100, paymentDate: Date(), billingCycle: .monthly),
-            Subscription(name: "Yearly", price: 1200, paymentDate: Date(), billingCycle: .yearly),
+            Subscription(name: "Yearly", price: 1200, paymentDate: Date(), billingCycle: .yearly)
         ]
 
         let total = useCase.execute(subscriptions: subscriptions)
@@ -26,7 +26,7 @@ struct CalculateMonthlyTotalUseCaseTests {
     func weeklySubscriptionIsConvertedToMonthlyEquivalent() {
         let useCase = CalculateMonthlyTotalUseCase()
         let subscriptions = [
-            Subscription(name: "Weekly", price: 10, paymentDate: Date(), billingCycle: .weekly),
+            Subscription(name: "Weekly", price: 10, paymentDate: Date(), billingCycle: .weekly)
         ]
 
         let total = useCase.execute(subscriptions: subscriptions)
