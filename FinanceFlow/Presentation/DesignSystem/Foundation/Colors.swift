@@ -61,20 +61,12 @@ enum Colors {
         dark: Color(red: 0.56, green: 0.56, blue: 0.58)
     )
 
-    static func statusColor(for durum: SaglikDurumu) -> Color {
-        switch durum {
-        case .saglikli: return statusHealthy
-        case .dikkatli: return statusCaution
-        case .tehlikeli: return statusDanger
-        case .hesaplanamadi: return statusUnknown
-        }
-    }
-
-    static func statusColor(for durum: IflasRiski) -> Color {
-        switch durum {
-        case .riskli: return statusDanger
-        case .guvenli: return statusHealthy
-        case .hesaplanamadi: return statusUnknown
+    static func statusColor(for status: HealthStatus) -> Color {
+        switch status {
+        case .healthy: return statusHealthy
+        case .caution: return statusCaution
+        case .danger: return statusDanger
+        case .unknown: return statusUnknown
         }
     }
 }

@@ -2,16 +2,18 @@
 
 ## Bilinen hatalar (öncelik sırasıyla)
 1. [x] ~~Bildirim tetikleyicisi yılda bir kez çalışıyordu~~ — düzeltildi (ayda bir, 29-31. günler ayın sonuna kırpılıyor)
-2. [ ] BurnRate 6 aylık grafik her zaman Oca-Haz gösteriyor, dinamik olmalı (`BurnRateView`)
-3. [x] ~~Skor eşiklerinin iki yerde farklı olması~~ — düzeltildi (`SaglikDurumu.from(skor:)` tek merkez)
-4. [ ] Ölü kod temizliği: `mevcutBakiye`, `kacGundeBiter`
+2. [x] ~~BurnRate 6 aylık grafik her zaman Oca-Haz gösteriyordu~~ — düzeltildi, bugünden başlayan gerçek abonelik toplamları gösteriliyor
+3. [x] ~~Skor eşiklerinin iki yerde farklı olması~~ — düzeltildi (`HealthStatus.from(score:)` tek merkez)
+4. [x] ~~Ölü kod temizliği: `mevcutBakiye`, `kacGundeBiter`~~ — kaldırıldı
 
 ## Mimari borç
-- [ ] BurnRateView'ı MVVM'e taşı (ViewModel + DI + testler)
-- [ ] ProfileView'ı MVVM'e taşı
+- [x] ~~BurnRateView'ı MVVM'e taşı~~ — `AnalysisViewModel` + DI + testler
+- [x] ~~ProfileView'ı MVVM'e taşı~~ — `ProfileViewModel` + testler
 - [ ] DesignSystem'i gerçek ekranlara uygula (Home → BurnRate → Profile → Auth sırasıyla)
-- [ ] Auth ekranlarını Clean Architecture'a taşı, sahte e-posta hack'ini kaldır
-- [ ] `MLService`'i Domain (protokol + saf skor/risk mantığı) ve Data (CoreML'e dokunan kısım) katmanlarına ayır — şu an kök klasörde, katmansız
+- [x] ~~Auth ekranlarını Clean Architecture'a taşı, sahte e-posta hack'ini kaldır~~ — `AuthRepositoryProtocol`/`FirebaseAuthRepository`/`LoginViewModel`/`RegisterViewModel`, gerçek e-posta + şifre sıfırlama
+- [x] ~~`MLService`'i Domain ve Data katmanlarına ayır~~ — saf hesaplamalar `Domain/UseCases`'e taşındı, `MLService` sadece `Data/CoreML`'de CoreML'e dokunan tek metodu içeriyor
+- [ ] CoreML modelini tutma/kaldırma kararı bekleniyor (artı/eksiler konuşuldu)
+- [ ] `BurnRateModel.mlmodel`'in giriş alan adları (`gelir`/`abonelik`/`gecen_ay_harcama`) hâlâ Türkçe — modelin kendi şeması, yeniden eğitmeden değiştirilemiyor
 
 ## Güvenlik / Banka seviyesi
 - [ ] `firestore.rules` dosyasını repoya ekle
@@ -20,7 +22,7 @@
 
 ## Test kapsamı
 - [ ] Firebase emulator ile Repository/Mapper entegrasyon testleri
-- [ ] BurnRateView/ProfileView ViewModel'leri için unit testler (MVVM'e taşındıktan sonra)
+- [x] ~~BurnRateView/ProfileView ViewModel'leri için unit testler~~ — `AnalysisViewModelTests`, `ProfileViewModelTests`
 
 ## ML
 - [ ] CoreML modelini (`BurnRateModel.mlmodel`) üreten Python eğitim kodunu (notebook + veri seti) bu repoya veya ayrı bir ML reposuna ekle

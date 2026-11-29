@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct HomeView: View {
+    private let dependencies: AppDependencies
     @State private var viewModel: HomeViewModel
     @State private var showAddSubscription = false
     @State private var showBurnRate = false
@@ -15,6 +16,7 @@ struct HomeView: View {
     var onLogout: () -> Void
 
     init(dependencies: AppDependencies, onLogout: @escaping () -> Void) {
+        self.dependencies = dependencies
         _viewModel = State(initialValue: HomeViewModel(
             repository: dependencies.subscriptionRepository,
             notificationScheduler: dependencies.notificationScheduler
@@ -89,10 +91,16 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showBurnRate) {
-                BurnRateView(subs: viewModel.subscriptions)
+                BurnRateView(
+                    subscriptions: viewModel.subscriptions,
+                    predictor: dependencies.remainingBalancePredictor
+                )
             }
             .sheet(isPresented: $showProfile) {
-                ProfileView(subscriptions: viewModel.subscriptions)
+                ProfileView(
+                    subscriptions: viewModel.subscriptions,
+                    currentUserEmail: dependencies.authRepository.currentUser?.email
+                )
             }
             .navigationBarHidden(true)
             .task(id: viewModel.reloadID) {
