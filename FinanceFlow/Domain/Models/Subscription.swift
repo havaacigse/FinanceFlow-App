@@ -16,10 +16,25 @@ enum SubscriptionCategory: String, CaseIterable {
     case diger = "Diğer"
 }
 
+enum BillingCycle: String, CaseIterable {
+    case weekly
+    case monthly
+    case yearly
+
+    var label: String {
+        switch self {
+        case .weekly: return "Haftalık"
+        case .monthly: return "Aylık"
+        case .yearly: return "Yıllık"
+        }
+    }
+}
+
 struct Subscription: Identifiable {
     var id = UUID()
     var name: String
     var price: Decimal
     var paymentDate: Date
     var category: SubscriptionCategory = .diger
+    var billingCycle: BillingCycle = .monthly
 }

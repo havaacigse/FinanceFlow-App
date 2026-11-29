@@ -150,38 +150,58 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List {
-                ForEach(viewModel.subscriptions) { sub in
-                    NavigationLink(destination: SubscriptionDetailView(
-                        id: sub.id,
-                        viewModel: viewModel
-                    )) {
-                        HStack {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.blue.opacity(0.1))
-                                    .frame(width: 44, height: 44)
-                                Image(systemName: "creditcard.fill")
-                                    .foregroundColor(.blue)
-                            }
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(sub.name)
-                                    .font(.headline)
-                                Text(sub.category.rawValue)
+                if !viewModel.upcomingPayments.isEmpty {
+                    Section("Yaklaşan Ödemeler (7 gün)") {
+                        ForEach(viewModel.upcomingPayments, id: \.subscription.id) { payment in
+                            HStack {
+                                Text(payment.subscription.name)
+                                    .font(.subheadline)
+                                Spacer()
+                                Text(payment.date, style: .date)
                                     .font(.caption)
                                     .foregroundColor(.gray)
+                                Text(payment.subscription.price.formattedAsCurrency())
+                                    .font(.subheadline)
+                                    .foregroundColor(.blue)
                             }
-                            Spacer()
-                            Text(sub.price.formattedAsCurrency())
-                                .font(.headline)
-                                .foregroundColor(.blue)
                         }
-                        .padding(.vertical, 4)
                     }
                 }
-                .onDelete { indexSet in
-                    for index in indexSet {
-                        let sub = viewModel.subscriptions[index]
-                        Task { await viewModel.delete(sub) }
+
+                Section {
+                    ForEach(viewModel.subscriptions) { sub in
+                        NavigationLink(destination: SubscriptionDetailView(
+                            id: sub.id,
+                            viewModel: viewModel
+                        )) {
+                            HStack {
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.blue.opacity(0.1))
+                                        .frame(width: 44, height: 44)
+                                    Image(systemName: "creditcard.fill")
+                                        .foregroundColor(.blue)
+                                }
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(sub.name)
+                                        .font(.headline)
+                                    Text(sub.category.rawValue)
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                }
+                                Spacer()
+                                Text(sub.price.formattedAsCurrency())
+                                    .font(.headline)
+                                    .foregroundColor(.blue)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                    .onDelete { indexSet in
+                        for index in indexSet {
+                            let sub = viewModel.subscriptions[index]
+                            Task { await viewModel.delete(sub) }
+                        }
                     }
                 }
             }

@@ -19,13 +19,15 @@ struct SubscriptionMapper {
             throw SubscriptionMapperError.missingField("paymentDate")
         }
         let category = SubscriptionCategory(rawValue: data["category"] as? String ?? "") ?? .diger
+        let billingCycle = BillingCycle(rawValue: data["billingCycle"] as? String ?? "") ?? .monthly
 
         return Subscription(
             id: id,
             name: name,
             price: price,
             paymentDate: timestamp.dateValue(),
-            category: category
+            category: category,
+            billingCycle: billingCycle
         )
     }
 
@@ -34,7 +36,8 @@ struct SubscriptionMapper {
             "name": subscription.name,
             "priceMinor": Self.minorUnits(from: subscription.price),
             "paymentDate": Timestamp(date: subscription.paymentDate),
-            "category": subscription.category.rawValue
+            "category": subscription.category.rawValue,
+            "billingCycle": subscription.billingCycle.rawValue
         ]
     }
 

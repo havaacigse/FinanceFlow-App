@@ -13,6 +13,7 @@ final class SubscriptionFormViewModel {
     var priceText: String
     var paymentDate: Date
     var category: SubscriptionCategory
+    var billingCycle: BillingCycle
 
     private let id: UUID
     private let predictCategory = PredictSubscriptionCategoryUseCase()
@@ -26,6 +27,7 @@ final class SubscriptionFormViewModel {
             priceText = ""
             paymentDate = Date()
             category = .diger
+            billingCycle = .monthly
             isCategoryManuallySet = false
         case .edit(let subscription):
             id = subscription.id
@@ -33,6 +35,7 @@ final class SubscriptionFormViewModel {
             priceText = Self.format(subscription.price)
             paymentDate = subscription.paymentDate
             category = subscription.category
+            billingCycle = subscription.billingCycle
             isCategoryManuallySet = true
         }
     }
@@ -89,7 +92,8 @@ final class SubscriptionFormViewModel {
             name: name.trimmingCharacters(in: .whitespaces),
             price: price,
             paymentDate: paymentDate,
-            category: category
+            category: category,
+            billingCycle: billingCycle
         )
     }
 }
