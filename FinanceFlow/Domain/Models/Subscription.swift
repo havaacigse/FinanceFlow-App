@@ -14,6 +14,17 @@ enum SubscriptionCategory: String, CaseIterable {
     case uretkenlik = "Üretkenlik"
     case saglik = "Sağlık"
     case diger = "Diğer"
+
+    var icon: String {
+        switch self {
+        case .eglence: return "tv.fill"
+        case .muzik: return "music.note"
+        case .oyun: return "gamecontroller.fill"
+        case .uretkenlik: return "briefcase.fill"
+        case .saglik: return "heart.fill"
+        case .diger: return "ellipsis.circle.fill"
+        }
+    }
 }
 
 enum BillingCycle: String, CaseIterable {

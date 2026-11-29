@@ -10,21 +10,22 @@ struct ListRow: View {
     var subtitle: String? = nil
     let amount: Decimal
     let icon: Icon
+    var tintColor: Color = Colors.textSecondary
 
     var body: some View {
         HStack(spacing: Metrics.Spacing.md) {
             ZStack {
                 Circle()
-                    .fill(Colors.surface)
-                    .frame(width: 44, height: 44)
+                    .fill(tintColor.opacity(0.15))
+                    .frame(width: 40, height: 40)
                 switch icon {
                 case .systemImage(let name):
                     Image(systemName: name)
-                        .foregroundColor(Colors.textSecondary)
+                        .foregroundColor(tintColor)
                 case .initial(let letter):
                     Text(letter)
                         .typography(.body)
-                        .foregroundColor(Colors.textSecondary)
+                        .foregroundColor(tintColor)
                 }
             }
 

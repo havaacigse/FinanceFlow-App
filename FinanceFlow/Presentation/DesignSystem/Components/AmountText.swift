@@ -7,6 +7,7 @@ struct AmountText: View {
     var body: some View {
         Text(amount.formattedAsCurrency())
             .typography(style)
+            .monospacedDigit()
             .foregroundColor(Colors.textPrimary)
     }
 }

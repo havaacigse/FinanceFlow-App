@@ -9,29 +9,15 @@ private extension Color {
 }
 
 enum Colors {
-    // Neutral surfaces
-    static let background = Color.dynamic(
-        light: Color(red: 1.00, green: 1.00, blue: 1.00),
-        dark: Color(red: 0.07, green: 0.07, blue: 0.07)
-    )
-    static let surface = Color.dynamic(
-        light: Color(red: 0.96, green: 0.96, blue: 0.97),
-        dark: Color(red: 0.12, green: 0.12, blue: 0.13)
-    )
+    // Neutral surfaces — real system colors (Settings/Wallet use these exact
+    // tokens), not hand-picked RGB values. Adapts to light/dark automatically.
+    static let background = Color(uiColor: .systemGroupedBackground)
+    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
 
     // Text
-    static let textPrimary = Color.dynamic(
-        light: Color(red: 0.07, green: 0.07, blue: 0.08),
-        dark: Color(red: 0.96, green: 0.96, blue: 0.97)
-    )
-    static let textSecondary = Color.dynamic(
-        light: Color(red: 0.42, green: 0.42, blue: 0.44),
-        dark: Color(red: 0.64, green: 0.64, blue: 0.67)
-    )
-    static let divider = Color.dynamic(
-        light: Color(red: 0.88, green: 0.88, blue: 0.90),
-        dark: Color(red: 0.22, green: 0.22, blue: 0.24)
-    )
+    static let textPrimary = Color(uiColor: .label)
+    static let textSecondary = Color(uiColor: .secondaryLabel)
+    static let divider = Color(uiColor: .separator)
 
     // Signature accent — warm orange. Kept well away from the caution amber
     // below so the two are never confused (see accessibility note on status colors).
@@ -67,6 +53,42 @@ enum Colors {
         case .caution: return statusCaution
         case .danger: return statusDanger
         case .unknown: return statusUnknown
+        }
+    }
+
+    // Category colors — muted/low-saturation on purpose, so they read as a
+    // neutral organizing cue (like Reminders/Calendar list colors) and never
+    // compete with the signature accent or the status colors above.
+    static let categoryEglence = Color.dynamic(
+        light: Color(red: 0.80, green: 0.35, blue: 0.40),
+        dark: Color(red: 0.85, green: 0.50, blue: 0.55)
+    )
+    static let categoryMuzik = Color.dynamic(
+        light: Color(red: 0.55, green: 0.40, blue: 0.75),
+        dark: Color(red: 0.65, green: 0.55, blue: 0.85)
+    )
+    static let categoryOyun = Color.dynamic(
+        light: Color(red: 0.35, green: 0.40, blue: 0.75),
+        dark: Color(red: 0.50, green: 0.55, blue: 0.85)
+    )
+    static let categoryUretkenlik = Color.dynamic(
+        light: Color(red: 0.30, green: 0.50, blue: 0.70),
+        dark: Color(red: 0.45, green: 0.65, blue: 0.85)
+    )
+    static let categorySaglik = Color.dynamic(
+        light: Color(red: 0.35, green: 0.55, blue: 0.40),
+        dark: Color(red: 0.50, green: 0.70, blue: 0.55)
+    )
+    static let categoryDiger = Color(uiColor: .secondaryLabel)
+
+    static func categoryColor(for category: SubscriptionCategory) -> Color {
+        switch category {
+        case .eglence: return categoryEglence
+        case .muzik: return categoryMuzik
+        case .oyun: return categoryOyun
+        case .uretkenlik: return categoryUretkenlik
+        case .saglik: return categorySaglik
+        case .diger: return categoryDiger
         }
     }
 }
