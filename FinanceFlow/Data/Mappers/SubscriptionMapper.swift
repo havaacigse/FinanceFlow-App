@@ -3,10 +3,14 @@ import FirebaseFirestore
 
 enum SubscriptionMapperError: Error {
     case missingField(String)
+    case invalidDocumentID(String)
 }
 
 struct SubscriptionMapper {
     func toDomain(documentID: String, data: [String: Any]) throws -> Subscription {
+        guard let id = UUID(uuidString: documentID) else {
+            throw SubscriptionMapperError.invalidDocumentID(documentID)
+        }
         guard let name = data["name"] as? String else {
             throw SubscriptionMapperError.missingField("name")
         }
@@ -17,7 +21,7 @@ struct SubscriptionMapper {
         let category = SubscriptionCategory(rawValue: data["category"] as? String ?? "") ?? .diger
 
         return Subscription(
-            id: UUID(uuidString: documentID) ?? UUID(),
+            id: id,
             name: name,
             price: price,
             paymentDate: timestamp.dateValue(),
