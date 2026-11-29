@@ -13,14 +13,16 @@ import UserNotifications
 
 @main
 struct FinanceFlowApp: App {
-    
+    private let dependencies: AppDependencies
+
     init(){
         FirebaseApp.configure()
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+        dependencies = AppDependencies.live()
     }
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(dependencies: dependencies)
         }
     }
 }

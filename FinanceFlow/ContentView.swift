@@ -5,18 +5,24 @@
 //
 
 import SwiftUI
-import FirebaseAuth
 
 struct ContentView: View {
-    @State private var email = ""
-    @State private var password = ""
+    let dependencies: AppDependencies
+    @State private var viewModel: LoginViewModel
     @State private var isLoggedIn = false
     @State private var showRegister = false
-    @State private var errorMessage = ""
-    
+
+    init(dependencies: AppDependencies) {
+        self.dependencies = dependencies
+        _viewModel = State(initialValue: LoginViewModel(repository: dependencies.authRepository))
+    }
+
     var body: some View {
         if isLoggedIn {
-            HomeView(onLogout: { try? Auth.auth().signOut() })
+            HomeView(
+                dependencies: dependencies,
+                onLogout: { try? dependencies.authRepository.signOut() }
+            )
         } else {
             ZStack {
                 LinearGradient(
@@ -25,44 +31,50 @@ struct ContentView: View {
                     endPoint: .bottomTrailing
                 )
                 .ignoresSafeArea()
-                
+
                 VStack(spacing: 24) {
                     Spacer()
-                    
+
                     Image(systemName: "creditcard.fill")
                         .font(.system(size: 70))
                         .foregroundColor(.white)
-                    
+
                     Text("FinanceFlow")
                         .font(.system(size: 36, weight: .bold))
                         .foregroundColor(.white)
-                    
+
                     Text("Aboneliklerini akıllıca yönet")
                         .foregroundColor(.white.opacity(0.8))
-                    
+
                     Spacer()
-                    
+
                     VStack(spacing: 16) {
-                        TextField("Kullanıcı Adı", text: $email)
+                        TextField("E-posta", text: $viewModel.email)
                             .padding()
                             .background(Color.white.opacity(0.2))
                             .cornerRadius(12)
                             .foregroundColor(.white)
                             .autocapitalization(.none)
-                        
-                        SecureField("Şifre", text: $password)
+                            .keyboardType(.emailAddress)
+
+                        SecureField("Şifre", text: $viewModel.password)
                             .padding()
                             .background(Color.white.opacity(0.2))
                             .cornerRadius(12)
                             .foregroundColor(.white)
-                        
-                        if !errorMessage.isEmpty {
-                            Text(errorMessage)
+
+                        if let message = viewModel.errorMessage {
+                            Text(message)
                                 .foregroundColor(.red)
                                 .font(.caption)
                         }
+                        if viewModel.resetEmailSent {
+                            Text("Şifre sıfırlama e-postası gönderildi")
+                                .foregroundColor(.white)
+                                .font(.caption)
+                        }
                         Button {
-                            login()
+                            Task { await viewModel.signIn() }
                         } label: {
                             Text("Giriş Yap")
                                 .font(.headline)
@@ -72,48 +84,35 @@ struct ContentView: View {
                                 .background(Color.white)
                                 .cornerRadius(12)
                         }
-                        
+
+                        Button("Şifremi Unuttum") {
+                            Task { await viewModel.resetPassword() }
+                        }
+                        .foregroundColor(.white.opacity(0.8))
+                        .font(.caption)
+
                         Button("Hesabın yok mu? Kayıt Ol") {
                             showRegister = true
-
-                        
-                            
                         }
                         .foregroundColor(.white)
                     }
                     .padding(.horizontal, 24)
-                    
+
                     Spacer()
                 }
             }
             .sheet(isPresented: $showRegister) {
-                RegisterView(onDismiss: { showRegister = false })
+                RegisterView(repository: dependencies.authRepository, onDismiss: { showRegister = false })
             }
-            .onAppear {
-                Auth.auth().addStateDidChangeListener { _, user in
+            .task {
+                for await user in dependencies.authRepository.observeAuthState() {
                     isLoggedIn = user != nil
                 }
             }
         }
     }
-    func login() {
-        guard !email.isEmpty, !password.isEmpty else {
-            errorMessage = "Kullanıcı adı ve şifre boş olamaz"
-            return
-        }
-        let fakeEmail = email.lowercased() + "@financeflow.com"
-        Auth.auth().signIn(withEmail: fakeEmail, password: password) { result, error in
-            if let error = error {
-                errorMessage = error.localizedDescription
-            } else {
-                isLoggedIn = true
-            }
-        }
-    }
-    
 }
 
 #Preview {
-    ContentView()
+    ContentView(dependencies: .live())
 }
-

@@ -6,15 +6,16 @@
 //
 
 import SwiftUI
-import FirebaseAuth
 
 struct RegisterView: View {
-    @State private var email = ""
-    @State private var password = ""
-    @State private var confirmPassword = ""
-    @State private var errorMessage = ""
+    @State private var viewModel: RegisterViewModel
     var onDismiss: () -> Void
-    
+
+    init(repository: AuthRepositoryProtocol, onDismiss: @escaping () -> Void) {
+        _viewModel = State(initialValue: RegisterViewModel(repository: repository))
+        self.onDismiss = onDismiss
+    }
+
     var body: some View {
         ZStack {
             LinearGradient(
@@ -23,40 +24,45 @@ struct RegisterView: View {
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
-            
+
             VStack(spacing: 24) {
                 Text("Kayıt Ol")
                     .font(.largeTitle)
                     .bold()
                     .foregroundColor(.white)
-                
-                TextField("Kullanıcı Adı", text: $email)
+
+                TextField("E-posta", text: $viewModel.email)
                     .padding()
                     .background(Color.white.opacity(0.2))
                     .cornerRadius(12)
                     .foregroundColor(.white)
                     .autocapitalization(.none)
-                
-                SecureField("Şifre", text: $password)
+                    .keyboardType(.emailAddress)
+
+                SecureField("Şifre", text: $viewModel.password)
                     .padding()
                     .background(Color.white.opacity(0.2))
                     .cornerRadius(12)
                     .foregroundColor(.white)
-                
-                SecureField("Şifre Tekrar", text: $confirmPassword)
+
+                SecureField("Şifre Tekrar", text: $viewModel.confirmPassword)
                     .padding()
                     .background(Color.white.opacity(0.2))
                     .cornerRadius(12)
                     .foregroundColor(.white)
-                
-                if !errorMessage.isEmpty {
-                    Text(errorMessage)
+
+                if let message = viewModel.errorMessage {
+                    Text(message)
                         .foregroundColor(.red)
                         .font(.caption)
                 }
-                
+
                 Button {
-                    register()
+                    Task {
+                        if await viewModel.register() {
+                            onDismiss()
+                        }
+                    }
                 } label: {
                     Text("Kayıt Ol")
                         .font(.headline)
@@ -66,7 +72,7 @@ struct RegisterView: View {
                         .background(Color.white)
                         .cornerRadius(12)
                 }
-                
+
                 Button("Zaten hesabın var mı? Giriş Yap") {
                     onDismiss()
                 }
@@ -75,22 +81,8 @@ struct RegisterView: View {
             .padding(.horizontal, 24)
         }
     }
-    func register() {
-        guard password == confirmPassword else {
-            errorMessage = "Şifreler eşleşmiyor"
-            return
-        }
-        let fakeEmail = email.lowercased() + "@financeflow.com"
-        Auth.auth().createUser(withEmail: fakeEmail, password: password) { result, error in
-            if let error = error {
-                errorMessage = error.localizedDescription
-            } else {
-                onDismiss()
-            }
-        }
-    }
 }
 
 #Preview {
-    RegisterView(onDismiss: {})
+    RegisterView(repository: AppDependencies.live().authRepository, onDismiss: {})
 }

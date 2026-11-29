@@ -18,8 +18,8 @@ final class HomeViewModel {
     private let notificationScheduler: SubscriptionNotificationScheduling
 
     init(
-        repository: SubscriptionRepositoryProtocol = FirebaseSubscriptionRepository(),
-        notificationScheduler: SubscriptionNotificationScheduling = SubscriptionNotificationScheduler()
+        repository: SubscriptionRepositoryProtocol,
+        notificationScheduler: SubscriptionNotificationScheduling
     ) {
         self.repository = repository
         self.notificationScheduler = notificationScheduler
