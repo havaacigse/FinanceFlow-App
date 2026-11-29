@@ -14,9 +14,7 @@ Abonelikleri tek ekrandan takip eden, Firebase destekli ve Clean Architecture il
 |:---:|:---:|:---:|
 | ![Özet](docs/screenshots/ozet-acik.png) | ![Abonelikler](docs/screenshots/abonelikler-acik.png) | ![Analiz](docs/screenshots/analiz-acik.png) |
 
-<p align="center">
-  <img src="docs/screenshots/ozet-koyu.png" width="260" alt="Özet - Koyu Mod"/>
-</p>
+
 
 ## Özellikler
 
