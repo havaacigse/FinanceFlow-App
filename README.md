@@ -81,9 +81,8 @@ Analiz ekranındaki "Tahmini Kalan", `RemainingBalancePredicting` protokolü ark
 
 ## Test Kapsamı
 
-- **76 birim testi** (Swift Testing framework, `FinanceFlowTests`) — Use Case'ler, ViewModel'ler, Firestore mapper'ı ve `Decimal` para yardımcıları dahil.
-- **UI testleri** (`FinanceFlowUITests`) — uygulama başlatma ve temel akış testleri.
-- Her pull request'te GitHub Actions ile otomatik çalışır (bkz. `.github/workflows/ci.yml`).
+- **76 birim testi** (Swift Testing framework, `FinanceFlowTests`) — Use Case'ler, ViewModel'ler, Firestore mapper'ı ve `Decimal` para yardımcıları dahil. Her pull request'te GitHub Actions ile otomatik çalışır (bkz. `.github/workflows/ci.yml`).
+- **UI testleri** (`FinanceFlowUITests`) — uygulama başlatma ve giriş+abonelik ekleme akışı; simülatörde yerel olarak çalıştırılıyor, CI'da henüz çalıştırılmıyor (GitHub Actions runner'ında ara sıra zaman aşımına uğruyordu).
 
 ## Geliştirme Ortamı
 
